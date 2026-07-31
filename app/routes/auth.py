@@ -33,8 +33,10 @@ def signup():
         db.session.commit()
         
         # Generate tokens
-        access_token = create_access_token(identity=user.id)
-        refresh_token = create_refresh_token(identity=user.id)
+        # NOTE: identity must be a string for flask-jwt-extended 4.x / PyJWT 2.10+,
+        # otherwise every subsequent @jwt_required() route 401s.
+        access_token = create_access_token(identity=str(user.id))
+        refresh_token = create_refresh_token(identity=str(user.id))
         
         return jsonify({
             'message': 'User created successfully',
@@ -65,8 +67,8 @@ def login():
             return jsonify({'error': 'Invalid username or password'}), 401
         
         # Generate tokens
-        access_token = create_access_token(identity=user.id)
-        refresh_token = create_refresh_token(identity=user.id)
+        access_token = create_access_token(identity=str(user.id))
+        refresh_token = create_refresh_token(identity=str(user.id))
         
         return jsonify({
             'message': 'Login successful',
@@ -83,7 +85,7 @@ def login():
 def refresh():
     """Refresh access token."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = get_jwt_identity()  # comes back as a string
         new_access_token = create_access_token(identity=current_user_id)
         
         return jsonify({
@@ -97,7 +99,7 @@ def refresh():
 def get_current_user():
     """Get current authenticated user."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())  # cast back to int for the DB lookup
         user = User.query.get(current_user_id)
         
         if not user:

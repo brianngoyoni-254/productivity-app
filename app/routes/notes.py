@@ -13,7 +13,7 @@ notes_bp = Blueprint('notes', __name__)
 def get_notes():
     """Get all notes for the current user with pagination."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         
         # Get pagination parameters
         page = request.args.get('page', 1, type=int)
@@ -52,7 +52,7 @@ def get_notes():
 def create_note():
     """Create a new note."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         
         # Validate request data
         data = note_schema.load(request.json)
@@ -85,7 +85,7 @@ def create_note():
 def get_note(note_id):
     """Get a specific note by ID."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         
         # Find the note and verify ownership
         note = Note.query.filter_by(id=note_id, user_id=current_user_id).first()
@@ -103,7 +103,7 @@ def get_note(note_id):
 def update_note(note_id):
     """Update a specific note."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         
         # Find the note and verify ownership
         note = Note.query.filter_by(id=note_id, user_id=current_user_id).first()
@@ -142,7 +142,7 @@ def update_note(note_id):
 def delete_note(note_id):
     """Delete a specific note."""
     try:
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         
         # Find the note and verify ownership
         note = Note.query.filter_by(id=note_id, user_id=current_user_id).first()
